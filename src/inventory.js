@@ -9,6 +9,11 @@
  * @property {string|null} expiresOn  ISO date (YYYY-MM-DD) or null for non-perishables
  */
 
+// Names that differ only by case or surrounding spaces share one key.
+function keyFor(name) {
+  return name.trim().toLowerCase();
+}
+
 export function createInventory() {
   return new Map();
 }
@@ -20,7 +25,8 @@ export function createInventory() {
  * @param {{name: string, quantity: number, category?: string, expiresOn?: string|null}} item
  */
 export function addItem(inventory, { name, quantity, category = "other", expiresOn = null }) {
-  const existing = inventory.get(name);
+  name = name.trim();
+  const existing = inventory.get(keyFor(name));
   if (existing) {
     existing.quantity += quantity;
     if (expiresOn && (!existing.expiresOn || expiresOn < existing.expiresOn)) {
@@ -29,8 +35,13 @@ export function addItem(inventory, { name, quantity, category = "other", expires
     return existing;
   }
   const created = { name, quantity, category, expiresOn };
-  inventory.set(name, created);
+  inventory.set(keyFor(name), created);
   return created;
+}
+
+/** Looks an item up by name, ignoring case and surrounding spaces. */
+export function getItem(inventory, name) {
+  return inventory.get(keyFor(name));
 }
 
 /**
@@ -38,11 +49,12 @@ export function addItem(inventory, { name, quantity, category = "other", expires
  * Returns how many were actually removed.
  */
 export function removeItem(inventory, name, quantity) {
-  const existing = inventory.get(name);
+  const key = keyFor(name);
+  const existing = inventory.get(key);
   if (!existing) return 0;
   const removed = Math.min(existing.quantity, quantity);
   existing.quantity -= removed;
-  if (existing.quantity === 0) inventory.delete(name);
+  if (existing.quantity === 0) inventory.delete(key);
   return removed;
 }
 

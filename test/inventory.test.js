@@ -24,6 +24,46 @@ test("removeItem never goes below zero and drops empty items", () => {
   assert.equal(removeItem(inv, "nothing", 1), 0);
 });
 
+test("addItem rejects invalid quantities with a RangeError naming the field", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "rice", quantity: 2 });
+  for (const quantity of [0, -1, 1.5, NaN, Infinity, "3", undefined]) {
+    assert.throws(() => addItem(inv, { name: "rice", quantity }), { name: "RangeError", message: /quantity/ });
+    assert.throws(() => addItem(inv, { name: "new", quantity }), RangeError);
+  }
+  assert.equal(inv.size, 1);
+  assert.equal(inv.get("rice").quantity, 2);
+});
+
+test("addItem rejects invalid expiry dates with a TypeError and leaves inventory unchanged", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "milk", quantity: 1, expiresOn: "2027-01-20" });
+  for (const expiresOn of ["next tuesday", "2027-1-5", "2027-02-30", "2027-13-01", "2027-01-10T00:00", 20270110, ""]) {
+    assert.throws(() => addItem(inv, { name: "milk", quantity: 5, expiresOn }), TypeError);
+    assert.throws(() => addItem(inv, { name: "new", quantity: 5, expiresOn }), TypeError);
+  }
+  assert.equal(inv.size, 1);
+  assert.deepEqual(inv.get("milk"), { name: "milk", quantity: 1, category: "other", expiresOn: "2027-01-20" });
+});
+
+test("addItem accepts null and real dates, including leap days", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "a", quantity: 1, expiresOn: null });
+  addItem(inv, { name: "b", quantity: 1, expiresOn: "2028-02-29" });
+  assert.equal(inv.get("b").expiresOn, "2028-02-29");
+  assert.throws(() => addItem(inv, { name: "c", quantity: 1, expiresOn: "2027-02-29" }), TypeError);
+});
+
+test("removeItem rejects invalid quantities with a RangeError and leaves inventory unchanged", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "beans", quantity: 3 });
+  for (const quantity of [0, -2, 1.5, NaN, "1", undefined]) {
+    assert.throws(() => removeItem(inv, "beans", quantity), { name: "RangeError", message: /quantity/ });
+    assert.throws(() => removeItem(inv, "missing", quantity), RangeError);
+  }
+  assert.equal(inv.get("beans").quantity, 3);
+});
+
 test("lowStock lists items at or below the threshold, lowest first", () => {
   const inv = createInventory();
   addItem(inv, { name: "pasta", quantity: 20 });

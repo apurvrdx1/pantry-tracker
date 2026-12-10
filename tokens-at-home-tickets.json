@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Add an expiringSoon(days) helper",
+    "size": "small",
+    "description": "Volunteers need to see what to hand out first. Add an `expiringSoon(inventory, days, today)` function to `src/inventory.js` that lists items whose `expiresOn` date falls within the next `days` days. `today` should default to the current date but be injectable for tests.",
+    "acceptance": "- Returns items expiring between today and today + days (inclusive)\n- Ignores items with no expiry date\n- Sorted soonest first\n- Has tests, including the edge of the window",
+    "install": "",
+    "test": "npm test"
+  },
+  {
+    "title": "Merge items whose names differ only by case or spaces",
+    "size": "small",
+    "description": "Donations get logged as \"Rice\", \"rice \" and \"RICE\", which creates three separate items. `addItem`, `removeItem` and lookups should treat names case-insensitively and ignore surrounding whitespace, while keeping the first spelling for display.",
+    "acceptance": "- \"Rice\", \"rice \" and \"RICE\" end up as one item\n- The stored `name` is the first spelling used\n- `removeItem` works with any spelling\n- Existing tests still pass and new tests cover this",
+    "install": "",
+    "test": "npm test"
+  },
+  {
+    "title": "Validate quantities and expiry dates",
+    "size": "medium",
+    "description": "Bad data keeps sneaking in from the intake form: negative quantities, decimals, and dates like \"next tuesday\". `addItem` and `removeItem` should reject invalid input with a clear error instead of corrupting the inventory.",
+    "acceptance": "- Quantities must be positive integers, otherwise throw a `RangeError` naming the field\n- `expiresOn` must be null or a real YYYY-MM-DD date, otherwise throw a `TypeError`\n- The inventory is unchanged when an error is thrown\n- Tests cover each rule",
+    "install": "",
+    "test": "npm test"
+  },
+  {
+    "title": "Import a donation drive from CSV",
+    "size": "large",
+    "description": "After a donation drive, volunteers export a spreadsheet as CSV with columns `name,quantity,category,expiresOn`. Add `importCsv(inventory, csvText)` in a new `src/import.js` that adds every row using `addItem`. No new dependencies.",
+    "acceptance": "- Handles a header row, blank lines, quoted fields with commas, and Windows line endings\n- Returns `{ imported, errors }` where `errors` lists bad rows with their line numbers instead of throwing\n- Empty `expiresOn` means non-perishable\n- Thorough tests in `test/import.test.js`",
+    "install": "",
+    "test": "npm test"
+  }
+]

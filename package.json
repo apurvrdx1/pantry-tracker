@@ -1,0 +1,11 @@
+{
+  "name": "pantry-tracker",
+  "version": "1.0.0",
+  "description": "Inventory helpers for a community food bank (Tokens@home demo repo).",
+  "type": "module",
+  "main": "src/inventory.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

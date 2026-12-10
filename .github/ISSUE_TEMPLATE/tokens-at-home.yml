@@ -1,0 +1,62 @@
+name: Tokens@home task
+description: Ask volunteer Claude capacity to pick this up. Each answer here is used to check the work.
+title: "[Tokens@home] "
+labels: ["tokens-at-home"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Donors' Claude Code will read this ticket, make the change in a sandbox, and only open a
+        pull request if your test command passes. Small, well-defined tasks work best.
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs doing?
+      description: Describe the change as you would to a new contributor. Mention files or functions if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A short checklist. The work is judged against this.
+      placeholder: |
+        - Returns ...
+        - Has tests for ...
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: "Rough effort: small (an hour for a person), medium (half a day), large (a day or more)."
+      options:
+        - small
+        - medium
+        - large
+    validations:
+      required: true
+  - type: dropdown
+    id: has-tests
+    attributes:
+      label: Does this repo already have automated tests?
+      description: If not, a separate "add tests" pull request comes first, and this task waits until you merge it.
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: Install command
+      description: Leave empty if nothing needs installing.
+      placeholder: npm ci
+  - type: input
+    id: test
+    attributes:
+      label: Test command
+      description: Must exit with 0 when everything passes. Runs offline.
+      placeholder: npm test
+    validations:
+      required: true

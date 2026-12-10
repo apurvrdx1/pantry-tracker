@@ -53,6 +53,28 @@ export function lowStock(inventory, threshold = 5) {
     .sort((a, b) => a.quantity - b.quantity);
 }
 
+function toISODate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Items expiring from today up to today + days (both inclusive), soonest first.
+ * Items without an expiry date, or already expired, are left out.
+ * @param {Map<string, Item>} inventory
+ * @param {number} days
+ * @param {Date} [today]  injectable for tests
+ */
+export function expiringSoon(inventory, days, today = new Date()) {
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+  const from = toISODate(today);
+  const to = toISODate(end);
+  return [...inventory.values()]
+    .filter((item) => item.expiresOn && item.expiresOn >= from && item.expiresOn <= to)
+    .sort((a, b) => a.expiresOn.localeCompare(b.expiresOn));
+}
+
 /** Total units across all items. */
 export function totalUnits(inventory) {
   let total = 0;

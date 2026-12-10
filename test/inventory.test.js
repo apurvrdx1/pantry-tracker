@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addItem, createInventory, lowStock, removeItem, totalUnits } from "../src/inventory.js";
+import { addItem, createInventory, getItem, lowStock, removeItem, totalUnits } from "../src/inventory.js";
 
 test("addItem creates a new item", () => {
   const inv = createInventory();
@@ -22,6 +22,25 @@ test("removeItem never goes below zero and drops empty items", () => {
   assert.equal(removeItem(inv, "beans", 5), 3);
   assert.equal(inv.has("beans"), false);
   assert.equal(removeItem(inv, "nothing", 1), 0);
+});
+
+test("names differing by case or spaces are one item with the first spelling", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "Rice", quantity: 2 });
+  addItem(inv, { name: "rice ", quantity: 3 });
+  addItem(inv, { name: "RICE", quantity: 4 });
+  assert.equal(inv.size, 1);
+  assert.equal(getItem(inv, " rIce").name, "Rice");
+  assert.equal(getItem(inv, "rice").quantity, 9);
+});
+
+test("removeItem works with any spelling", () => {
+  const inv = createInventory();
+  addItem(inv, { name: "Rice", quantity: 5 });
+  assert.equal(removeItem(inv, " RICE ", 2), 2);
+  assert.equal(getItem(inv, "Rice").quantity, 3);
+  assert.equal(removeItem(inv, "rice", 3), 3);
+  assert.equal(inv.size, 0);
 });
 
 test("lowStock lists items at or below the threshold, lowest first", () => {
